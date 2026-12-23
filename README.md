@@ -155,7 +155,7 @@
 
 ## 開發
 
-整個計算器就是一個 `index.html`，不需要建置。推到 `main` 後，GitHub Pages 會自動更新線上頁面。
+計算器的程式都在 `index.html`，圖示在 `icons/`，不需要建置。推到 `main` 後，GitHub Pages 會自動更新線上頁面。
 
 數據都在 `<script>` 開頭：
 
