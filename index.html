@@ -22,6 +22,16 @@
 :root[data-theme="dark"]{
   --bg:#0c1618; --surface:#132125; --ink:#e2edef; --muted:#8ba4a9; --line:#23383d;
   --accent:#55b9b5; --accent-soft:#173a3c; --blue:#7fa9d8; --blue-soft:#1a2b3d; --warn:#e2b25c; --warn-soft:#3a2f1c; color-scheme:dark}
+/* 懷仙歌: sky blue and gold; 山河樂宴 keeps the default teal. --blue is the secondary color, so it turns gold here. */
+:root[data-act="huaixian"]{
+  --bg:#e9f1fa; --surface:#fbfdff; --ink:#14233b; --muted:#546a88; --line:#c9d8ea;
+  --accent:#1f62ad; --accent-soft:#d5e6f8; --blue:#86600f; --blue-soft:#f5ebd0; --warn:#b2432a; --warn-soft:#f9e2db}
+@media (prefers-color-scheme: dark){:root[data-act="huaixian"]:not([data-theme="light"]){
+  --bg:#0b1322; --surface:#121d31; --ink:#e4ebf7; --muted:#90a2bf; --line:#24334f;
+  --accent:#7db4f2; --accent-soft:#18304f; --blue:#dcb765; --blue-soft:#352c17; --warn:#f0917a; --warn-soft:#41211b}}
+:root[data-act="huaixian"][data-theme="dark"]{
+  --bg:#0b1322; --surface:#121d31; --ink:#e4ebf7; --muted:#90a2bf; --line:#24334f;
+  --accent:#7db4f2; --accent-soft:#18304f; --blue:#dcb765; --blue-soft:#352c17; --warn:#f0917a; --warn-soft:#41211b}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
@@ -482,13 +492,14 @@ function fillCur(){
 // Switch activity: relabel everything, keep the entered numbers and the equivalent levels.
 function setAct(key){
   loadAct(key);
-  document.querySelectorAll("[data-act]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===key));
+  document.documentElement.dataset.act=key;
+  document.querySelectorAll("#acts [data-act]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===key));
   document.querySelectorAll("[data-w]").forEach(e=>e.textContent=W[e.dataset.w]);
   document.querySelectorAll("[data-lv]").forEach(e=>e.textContent=LV[e.dataset.lv].name);
   fillCur(); fillGoal(); renderRef();
   try{ localStorage.setItem("act",key); }catch{}
 }
-document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{ setAct(b.dataset.act); render(); }));
+document.querySelectorAll("#acts [data-act]").forEach(b=>b.addEventListener("click",()=>{ setAct(b.dataset.act); render(); }));
 $("cur").addEventListener("change",()=>{fillGoal();render();});
 let tmr; $("f").addEventListener("input",()=>{clearTimeout(tmr); tmr=setTimeout(render,200);});
 $("f").addEventListener("submit",e=>e.preventDefault());
