@@ -102,7 +102,6 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:.6}
   .mini.warn{background:#6b2718;color:#ffe3d6}
   .row,.drop{gap:8px}
   .panel{padding:14px}
-  .verdict .big{font-size:2rem}
 }
 .nowrow{display:flex;align-items:center;gap:10px}
 .nowrow .btn{flex:none}
@@ -119,11 +118,11 @@ details .group{margin-top:12px}
 .verdict{--ink:#f1f1ea; --surface:rgba(255,255,255,.09); --line:rgba(232,205,142,.32); --accent:#ecd08e; --warn:#ffc4ae; --gold:#ecd08e;
   display:grid;gap:4px;padding:22px;border-radius:14px;background:var(--hero);color:var(--ink);border:1px solid var(--gold-line);box-shadow:var(--shadow)}
 .verdict .k{font-size:.78rem;letter-spacing:.1em;color:var(--accent);font-weight:700}
-.verdict .big{font-family:var(--display);font-size:2.3rem;font-weight:800;line-height:1.15}
+.verdict .big{font-family:var(--display);font-size:min(2.3rem,8.2vw);font-weight:800;line-height:1.15}
 .verdict .big em{font-style:normal;color:var(--accent)}
 .verdict p{margin:4px 0 0;font-size:.9rem}
 .verdict.bad{background:radial-gradient(120% 160% at 78% 20%,#7c3a28 0%,#54241a 45%,#30140f 100%)} .verdict.bad .k,.verdict.bad .big em{color:var(--warn)}
-.verdict .caution{border:1px solid rgba(255,196,174,.55);background:rgba(120,44,24,.55);color:#ffe6dc;border-radius:9px;padding:8px 12px;margin:8px 0 4px}
+.verdict .caution{font-size:.76rem;opacity:.72;margin:8px 0 0}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .fact{font-size:.78rem;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
 .vbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
@@ -423,20 +422,20 @@ function render(){
   const cap=Math.max(0,DAY_CAP*p.days-p.bought), shop=buyPlan(buy,p.days), over=buy>cap;
   const run=simulate({...p,holdFree:pl.holdFree},pl.late,p.goalT,true,pl.early);
   const unsure=[...UNVERIFIED].filter(k=>k>=p.cur && k<p.goal).map(k=>LV[k].name);
-  const caution=unsure.length?`${unsure.length>1?`${unsure[0]}到${unsure[unsure.length-1]}`:unsure[0]}的升級門檻還沒核對`:"";
+  const caution=unsure.length?`${unsure.length>1?`${unsure[0]}到${unsure[unsure.length-1]}`:unsure[0]}門檻未核對`:"";
   const freeTotal=p.drops.filter(d=>d.t>=0).reduce((a,d)=>a+d.n,0);
   const lastUse=run.ev.find(e=>e.type==="goaluse");
   v.className="verdict"+(over?" bad":"");
   v.innerHTML=`<div class="k">${fmt(p.goalT)} 前升上 ${gname}</div>
     <div class="big">${buy===0?`自然${W.st}就<em>夠了</em>`:`要買 <em>${buy}</em> ${W.u}${W.tk}`}</div>
-    ${caution?`<p class="caution"><b>結果僅供參考：</b>${caution}，實際可能要多買或少買。升上後請看進度條分母再算一次。</p>`:""}
     ${buy>0?`<p>約 <b>${shop.cost.toLocaleString()}</b> 元寶（先買便宜的：${shop.list.join("、")}${shop.extra?`，會多出 ${shop.extra} ${W.u}`:""}）</p>`:""}
     ${over?`<p class="warn"><b>超過可買上限：</b>剩下的天數最多只能買 ${cap} ${W.u}（每天 32 ${W.u}）。請把目標時間往後，或改成低一級的目標。</p>`:""}
     <p>${pl.early?`<b>現在先用 ${pl.early} ${W.u}</b>（低等級時早升級最划算），`:""}${lastUse?`<b>${fmt(p.goalT)} 再用 ${lastUse.n} ${W.u}</b>${lastUse.free?`（含免費 ${lastUse.free} ${W.u}）`:""}，`:""}升上後多出約 ${wan(run.b)}。${p.held?`已扣掉持有的 ${Math.min(p.held,need)} ${W.u}。`:""}建議多備 1–2 ${W.u}。</p>
     <div class="facts"><span class="fact">起點 ${LV[p.cur].name} ${wan(p.bNow)}</span><span class="fact">加成 +${Math.round(p.bonus*100)}%</span><span class="fact">免費${W.tks} ${freeTotal} ${W.u}</span><span class="fact">破關緩衝 ${((p.end-p.goalT)/3600).toFixed(1)} h</span><span class="fact">還能買 ${cap} ${W.u}</span></div>
-    <div class="vbtns"><button type="button" class="btn" id="copy">複製行程給隊友</button><span class="toast" id="toast" aria-live="polite"></span></div>`;
+    <div class="vbtns"><button type="button" class="btn" id="copy">複製行程給隊友</button><span class="toast" id="toast" aria-live="polite"></span></div>
+    ${caution?`<p class="caution">* ${caution}，僅供參考</p>`:""}`;
   $("copy").onclick=copy;
-  setMini(buy===0?`${gname}：自然${W.st}就夠${caution?"（僅供參考）":""}`:`${gname}：要買 ${buy} ${W.u}${over?"（超過上限）":caution?"（僅供參考）":""}`,over);
+  setMini(buy===0?`${gname}：自然${W.st}就夠`:`${gname}：要買 ${buy} ${W.u}${over?"（超過上限）":""}`,over);
 
   // timeline grouped by day
   const items=[{t:0,html:`起點 <b>${LV[p.cur].name}</b> ${wan(p.bNow)} / ${wan(LV[p.cur].thr)}`}];
@@ -477,7 +476,7 @@ function render(){
   hc+=row(p.goalT,"cur");
   $("checks").innerHTML=hc;
 
-  lastSummary=`【${W.label}升級計算器】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} ${W.u}${W.tk}（建議多備 1–2 ${W.u}）\n${caution?`※ 僅供參考：${caution}\n`:""}`+
+  lastSummary=`【${W.label}升級計算器】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} ${W.u}${W.tk}（建議多備 1–2 ${W.u}）\n${caution?`※ ${caution}，僅供參考\n`:""}`+
     items.slice(1,-1).map(it=>`${fmt(it.t)} ${it.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}`).join("\n");
 }
 async function copy(){
