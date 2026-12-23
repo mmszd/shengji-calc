@@ -241,7 +241,7 @@ td.dim{color:var(--muted)}
     <h2><span data-w="rank">稱號</span>查詢表</h2>
     <p class="hint" style="margin:-4px 0 12px">每小時收益 = 基礎 × (1+加成) × 450 + 基礎 × 160（每小時 4 <span data-w="su">點</span>自然<span data-w="st">體力</span>）。整級時間從 0 算起。</p>
     <div class="tablewrap"><table id="ref"></table></div>
-    <p class="note">門檻來源：懷仙歌對照表。<span data-lv="21"></span>（1619 萬）比<span data-lv="20"></span>低、<span data-lv="24"></span>（6330 萬）突然跳高，都和表上一致。<span id="refTail"></span></p>
+    <p class="note"><span data-lv="0"></span>到<span data-lv="20"></span>的門檻已和對照表逐級核對。<span data-lv="21"></span>到<span data-lv="30"></span>沿用較早整理的數據，還沒有用遊戲截圖核對，其中<span data-lv="21"></span>（1619 萬）比上一級低、<span data-lv="24"></span>（6330 萬）突然跳高，請特別留意。<span data-lv="31"></span>以後的門檻待補，目標要經過這些等級時無法計算；升上後請看進度條分母回報。</p>
   </section>
 </div>
 
@@ -256,11 +256,11 @@ const THR_WAN=[4.1,28.82,49.77,74.76,105.8,141.4,187.4,236.4,298,366.7,446.6,534
  7907,8468,9036,9647,null,null,null,null,null, null,null,null,null,null,null,null,null,null];
 // Thresholds that look off-trend; the source sheet confirms 1619 for 博雅六等, so none flagged for now.
 const DOUBT=new Set([]);
-// 懷仙歌 shares every number with 山河樂宴; only the wording differs. It currently stops at 煉虛 (= 博雅).
-const HUAIXIAN=[["煉氣",3],["築基",3],["結丹",3],["元嬰",6],["化神",6],["煉虛",6]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>n+"一二三四五六"[i]+"階"));
+// 懷仙歌 shares every number with 山河樂宴; only the wording differs. 名仕 = 合體, 聖人 = 大乘.
+const HUAIXIAN=[["煉氣",3],["築基",3],["結丹",3],["元嬰",6],["化神",6],["煉虛",6],["合體",9],["大乘",9]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>n+"一二三四五六七八九"[i]+"階"));
 const ACTS={
-  shanhe:{names:SHANHE,label:"山河樂宴",event:"酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tk:"宴帖",tks:"帖",u:"張",st:"體力",su:"點",tail:"名仕五等以後、聖人全部還沒有門檻數據。"},
-  huaixian:{names:HUAIXIAN,label:"懷仙歌",event:"懷仙歌",rank:"境界",exp:"修為",bonus:"修煉加成",tk:"玉液瓊漿",tks:"瓊漿",u:"份",st:"仙釀",su:"杯",tail:"目前只開到煉虛。數值和山河樂宴相同。"}
+  shanhe:{names:SHANHE,label:"山河樂宴",event:"酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tk:"宴帖",tks:"帖",u:"張",st:"體力",su:"點"},
+  huaixian:{names:HUAIXIAN,label:"懷仙歌",event:"懷仙歌",rank:"境界",exp:"修為",bonus:"修煉加成",tk:"玉液瓊漿",tks:"瓊漿",u:"份",st:"仙釀",su:"杯"}
 };
 // tk/tks = ticket item (full/short), u = its counter, st = stamina, su = its counter
 let W, LV; // wording and levels of the selected activity
@@ -283,13 +283,12 @@ function buyPlan(need, days){
 // Times are seconds from "now". Auto growth is continuous; stamina points are applied one at a time.
 function simulate(p, extraTickets, stopAt, log, early=0){
   let i=p.cur, b=p.bNow, t=0; const ev=[];
-  const need=k=>k>=LV.length-1?null:LV[k].thr; // nothing to level into after the top
-  function up(when,why){ while(need(i)!=null && b>=need(i)){ b-=LV[i].thr; i++; if(log) ev.push({t:when,type:"up",lv:i,why}); } }
-  function spend(n,when,why){ while(n>0){ const per=LV[i].base*PER_STAMINA, thr=need(i);
+  function up(when,why){ while(LV[i].thr!=null && b>=LV[i].thr){ b-=LV[i].thr; i++; if(log) ev.push({t:when,type:"up",lv:i,why}); } }
+  function spend(n,when,why){ while(n>0){ const per=LV[i].base*PER_STAMINA, thr=LV[i].thr;
       const take=thr==null?n:Math.min(n,Math.max(1,Math.ceil((thr-b)/per))); b+=take*per; n-=take; up(when,why);} }
   function advance(to){
     while(t<to){
-      const r=LV[i].base*(1+p.bonus)/8, thr=need(i);
+      const r=LV[i].base*(1+p.bonus)/8, thr=LV[i].thr;
       if(thr==null){ b+=r*(to-t); t=to; break; }
       const tc=t+(thr-b)/r;
       if(tc<=to){ t=tc; b=0; i++; if(log) ev.push({t,type:"up",lv:i,why:"掛機"}); }
@@ -451,7 +450,7 @@ function renderRef(){
   LV.forEach((l,i)=>{
     const ph=b=>l.base*(1+b)*450+l.base*160;
     const hrs=b=>l.thr==null?"—":(l.thr/ph(b)).toFixed(2)+" h";
-    h+=`<tr${DOUBT.has(i)?' class="doubt"':''}><td class="tier">${l.name}</td><td>${l.thr==null?"未知":wan(l.thr)}</td><td>${l.base}</td><td>${wan(l.base*40)}</td><td>${wan(l.base*120)}</td><td>${wan(ph(.3))}</td><td>${hrs(.3)}</td><td>${hrs(.2)}</td><td>${hrs(.1)}</td></tr>`;
+    h+=`<tr${DOUBT.has(i)?' class="doubt"':''}><td class="tier">${l.name}</td><td>${l.thr==null?"待補":wan(l.thr)}</td><td>${l.base}</td><td>${wan(l.base*40)}</td><td>${wan(l.base*120)}</td><td>${wan(ph(.3))}</td><td>${hrs(.3)}</td><td>${hrs(.2)}</td><td>${hrs(.1)}</td></tr>`;
   });
   $("ref").innerHTML=h;
 }
@@ -459,8 +458,8 @@ function renderRef(){
 // ---------- Wire up ----------
 function fillGoal(){
   const g=$("goal"), keep=+g.value||21, c=+$("cur").value; g.innerHTML="";
-  for(let i=c+1;i<LV.length;i++) g.add(new Option(LV[i].name+(LV[i-1].thr==null?"（缺數據）":""),i));
-  g.value=String(keep>c?Math.min(keep,LV.length-1):c+1);
+  for(let i=c+1;i<LV.length;i++) g.add(new Option(LV[i].name+(LV[i-1].thr==null?"（待補）":""),i));
+  g.value=String(keep>c?keep:c+1);
 }
 // Current event day/time (event runs 2026-11-03 10:00 to 11-05 22:00, UTC+8); outside it, fall back to day 2 12:14.
 const EVENT_START=new Date("2026-11-03T10:00:00+08:00");
@@ -477,8 +476,8 @@ function resetForm(){
 }
 function fillCur(){
   const c=$("cur"), keep=+c.value||0; c.innerHTML="";
-  LV.forEach((l,i)=>{ if(l.thr!=null && i<LV.length-1) c.add(new Option(l.name,i)); });
-  c.value=String(Math.min(keep,c.options.length-1));
+  LV.forEach((l,i)=>{ const o=new Option(l.name+(l.thr==null?"（待補）":""),i); o.disabled=l.thr==null; c.add(o); });
+  c.value=String(keep);
 }
 // Switch activity: relabel everything, keep the entered numbers and the equivalent levels.
 function setAct(key){
@@ -486,7 +485,6 @@ function setAct(key){
   document.querySelectorAll("[data-act]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===key));
   document.querySelectorAll("[data-w]").forEach(e=>e.textContent=W[e.dataset.w]);
   document.querySelectorAll("[data-lv]").forEach(e=>e.textContent=LV[e.dataset.lv].name);
-  $("refTail").textContent=W.tail;
   fillCur(); fillGoal(); renderRef();
   try{ localStorage.setItem("act",key); }catch{}
 }
