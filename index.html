@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>升級計算器</title>
+<title>升級計算器｜山河樂宴・懷仙歌</title>
+<link rel="icon" id="icon" type="image/svg+xml" href="icons/shanhe.svg">
+<link rel="apple-touch-icon" id="touchIcon" href="icons/shanhe.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -143,8 +145,8 @@ td.dim{color:var(--muted)}
 <div class="wrap">
   <header>
     <div>
-      <h1>升級計算器</h1>
-      <p class="sub"><span data-w="event">酣歌樂宴</span> · 第 1 天 10:00 開始，第 3 天 22:00 結束</p>
+      <h1><span data-w="label">山河樂宴</span>升級計算器</h1>
+      <p class="sub"><span data-w="event">叫我大掌櫃 · 酣歌樂宴</span> · 第 1 天 10:00 開始，第 3 天 22:00 結束</p>
     </div>
     <div class="nav">
       <div class="tabs" id="acts" role="group" aria-label="活動">
@@ -269,8 +271,8 @@ const DOUBT=new Set([]);
 // 懷仙歌 shares every number with 山河樂宴; only the wording differs. 名仕 = 合體, 聖人 = 大乘.
 const HUAIXIAN=[["煉氣",3],["築基",3],["結丹",3],["元嬰",6],["化神",6],["煉虛",6],["合體",9],["大乘",9]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>n+"一二三四五六七八九"[i]+"階"));
 const ACTS={
-  shanhe:{names:SHANHE,label:"山河樂宴",event:"酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tk:"宴帖",tks:"帖",u:"張",st:"體力",su:"點"},
-  huaixian:{names:HUAIXIAN,label:"懷仙歌",event:"懷仙歌",rank:"境界",exp:"修為",bonus:"修煉加成",tk:"玉液瓊漿",tks:"瓊漿",u:"份",st:"仙釀",su:"杯"}
+  shanhe:{names:SHANHE,label:"山河樂宴",icon:"shanhe",event:"叫我大掌櫃 · 酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tk:"宴帖",tks:"帖",u:"張",st:"體力",su:"點"},
+  huaixian:{names:HUAIXIAN,label:"懷仙歌",icon:"huaixiange",event:"叫我大掌櫃",rank:"境界",exp:"修為",bonus:"修煉加成",tk:"玉液瓊漿",tks:"瓊漿",u:"份",st:"仙釀",su:"杯"}
 };
 // tk/tks = ticket item (full/short), u = its counter, st = stamina, su = its counter
 let W, LV; // wording and levels of the selected activity
@@ -446,7 +448,7 @@ function render(){
   hc+=row(p.goalT,"cur");
   $("checks").innerHTML=hc;
 
-  lastSummary=`【升級計算器 · ${W.label}】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} ${W.u}${W.tk}（建議多備 1–2 ${W.u}）\n`+
+  lastSummary=`【${W.label}升級計算器】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} ${W.u}${W.tk}（建議多備 1–2 ${W.u}）\n`+
     items.slice(1,-1).map(it=>`${fmt(it.t)} ${it.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}`).join("\n");
 }
 async function copy(){
@@ -493,6 +495,8 @@ function fillCur(){
 function setAct(key){
   loadAct(key);
   document.documentElement.dataset.act=key;
+  document.title=`${W.label}升級計算器｜叫我大掌櫃`;
+  $("icon").href=`icons/${W.icon}.svg`; $("touchIcon").href=`icons/${W.icon}.png`;
   document.querySelectorAll("#acts [data-act]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===key));
   document.querySelectorAll("[data-w]").forEach(e=>e.textContent=W[e.dataset.w]);
   document.querySelectorAll("[data-lv]").forEach(e=>e.textContent=LV[e.dataset.lv].name);
