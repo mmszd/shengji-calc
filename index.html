@@ -31,7 +31,8 @@ h1{font-family:var(--display);font-weight:800;font-size:1.8rem;margin:0;letter-s
 .sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
 .tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
 .tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;padding:6px 16px;border-radius:7px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--accent);color:var(--surface)}
+.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 .layout{display:grid;gap:16px;grid-template-columns:minmax(0,370px) minmax(0,1fr);align-items:start}
@@ -133,29 +134,35 @@ td.dim{color:var(--muted)}
   <header>
     <div>
       <h1>升級計算器</h1>
-      <p class="sub">酣歌樂宴 · 第 1 天 10:00 開始，第 3 天 22:00 結束</p>
+      <p class="sub"><span data-w="event">酣歌樂宴</span> · 第 1 天 10:00 開始，第 3 天 22:00 結束</p>
     </div>
-    <div class="tabs" role="tablist">
-      <button role="tab" id="tab-calc" aria-selected="true" data-view="calc">計算器</button>
-      <button role="tab" id="tab-ref" aria-selected="false" data-view="ref">查詢表</button>
+    <div class="nav">
+      <div class="tabs" id="acts" role="group" aria-label="活動">
+        <button type="button" aria-pressed="true" data-act="shanhe">山河樂宴</button>
+        <button type="button" aria-pressed="false" data-act="fanren">凡人修仙傳</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-calc" aria-selected="true" data-view="calc">計算器</button>
+        <button role="tab" id="tab-ref" aria-selected="false" data-view="ref">查詢表</button>
+      </div>
     </div>
   </header>
 
   <section id="view-calc" class="layout">
     <form class="panel" id="f" autocomplete="off">
-      <p class="hint" style="margin:0 0 12px">預填的是示例：第 2 天 11:58 的截圖（翰林三等 1237 萬）。換成自己截圖上的數字和截圖時間即可。</p>
+      <p class="hint" style="margin:0 0 12px">預填的是示例：第 2 天 11:58 的截圖（<span data-lv="18"></span> 1237 萬）。換成自己截圖上的數字和截圖時間即可。</p>
       <div class="form">
         <div class="group">
           <div class="glabel">現在</div>
           <div class="row">
-            <label>稱號<select id="cur"></select></label>
-            <label>博識（萬）<input id="bNow" type="number" step="0.1" min="0" value="0"></label>
+            <label><span data-w="rank">稱號</span><select id="cur"></select></label>
+            <label><span><span data-w="exp">博識</span>（萬）</span><input id="bNow" type="number" step="0.1" min="0" value="0"></label>
           </div>
           <div class="row">
             <label>活動第幾天<select id="nowDay"><option value="1">第 1 天</option><option value="2">第 2 天</option><option value="3">第 3 天</option></select></label>
             <label>時間<input id="nowTime" type="time" value="10:00"></label>
           </div>
-          <label>樂宴加成（看戰力排名）
+          <label><span><span data-w="bonus">樂宴加成</span>（看戰力排名）</span>
             <select id="bonus">
               <option value="0.3">前 100 名 · +30%</option>
               <option value="0.2">101–300 名 · +20%</option>
@@ -170,7 +177,7 @@ td.dim{color:var(--muted)}
             <label>升上<select id="goal"></select></label>
             <label>最晚幾點升上（第 3 天）<input id="goalTime" type="time" value="21:00"></label>
           </div>
-          <p class="hint">升上博雅六等後還要破關，預設留 1 小時。</p>
+          <p class="hint">升上<span data-lv="21"></span>後還要破關，預設留 1 小時。</p>
         </div>
         <details id="more">
           <summary>體力與宴帖細節</summary>
@@ -195,7 +202,7 @@ td.dim{color:var(--muted)}
               <label>時間<input id="d2time" type="time" value="00:00"></label>
               <label>張數<input id="d2n" type="number" min="0" step="1" value="32"></label>
             </div>
-            <p class="hint">已經用掉的免費帖，張數填 0。1 張宴帖 = 3 點體力；1 點體力 = 320 秒基礎增長，不吃樂宴加成。</p>
+            <p class="hint">已經用掉的免費帖，張數填 0。1 張宴帖 = 3 點體力；1 點體力 = 320 秒基礎增長，不吃<span data-w="bonus">樂宴加成</span>。</p>
           </div>
         </details>
         <div><button type="button" class="btn" id="reset">重設</button></div>
@@ -207,7 +214,7 @@ td.dim{color:var(--muted)}
       <div class="panel">
         <h2>行程表</h2>
         <div id="timeline"></div>
-        <p class="note">假設：自然體力一到就用、升級溢出的博識保留、加成全程不變。中間升級自動完成，只有最後升上目標稱號要破關。</p>
+        <p class="note">假設：自然體力一到就用、升級溢出的<span data-w="exp">博識</span>保留、加成全程不變。中間升級自動完成，只有最後升上目標<span data-w="rank">稱號</span>要破關。</p>
       </div>
       <div class="two">
         <div class="panel">
@@ -218,7 +225,7 @@ td.dim{color:var(--muted)}
         <div class="panel">
           <h2>排名掉了？</h2>
           <div class="tablewrap"><table id="byBonus"></table></div>
-          <p class="note">樂宴加成每 1 小時按戰力排名刷新。</p>
+          <p class="note"><span data-w="bonus">樂宴加成</span>每 1 小時按戰力排名刷新。</p>
         </div>
       </div>
       <div class="panel">
@@ -231,16 +238,16 @@ td.dim{color:var(--muted)}
   </section>
 
   <section id="view-ref" class="panel" hidden>
-    <h2>稱號查詢表</h2>
+    <h2><span data-w="rank">稱號</span>查詢表</h2>
     <p class="hint" style="margin:-4px 0 12px">每小時收益 = 基礎 × (1+加成) × 450 + 基礎 × 160（每小時 4 點自然體力）。整級時間從 0 算起。</p>
     <div class="tablewrap"><table id="ref"></table></div>
-    <p class="note">門檻來源：凡人修仙對照表。博雅六等（1619 萬）比翰林一等低、博雅三等（6330 萬）突然跳高，都和表上一致。名仕五等以後、聖人全部還沒有門檻數據。</p>
+    <p class="note">門檻來源：凡人修仙對照表。<span data-lv="21"></span>（1619 萬）比<span data-lv="20"></span>低、<span data-lv="24"></span>（6330 萬）突然跳高，都和表上一致。<span id="refTail"></span></p>
   </section>
 </div>
 
 <script>
 // ---------- Data ----------
-const NAMES=["白丁三等","白丁二等","白丁一等","文人三等","文人二等","文人一等","才子三等","才子二等","才子一等",
+const SHANHE=["白丁三等","白丁二等","白丁一等","文人三等","文人二等","文人一等","才子三等","才子二等","才子一等",
  "學家六等","學家五等","學家四等","學家三等","學家二等","學家一等","翰林六等","翰林五等","翰林四等","翰林三等","翰林二等","翰林一等",
  "博雅六等","博雅五等","博雅四等","博雅三等","博雅二等","博雅一等",
  "名仕九等","名仕八等","名仕七等","名仕六等","名仕五等","名仕四等","名仕三等","名仕二等","名仕一等",
@@ -249,7 +256,18 @@ const THR_WAN=[4.1,28.82,49.77,74.76,105.8,141.4,187.4,236.4,298,366.7,446.6,534
  7907,8468,9036,9647,null,null,null,null,null, null,null,null,null,null,null,null,null,null];
 // Thresholds that look off-trend; the source sheet confirms 1619 for 博雅六等, so none flagged for now.
 const DOUBT=new Set([]);
-const LV=NAMES.map((n,i)=>({name:n,base:100*(i+1),thr:THR_WAN[i]==null?null:Math.round(THR_WAN[i]*1e4)}));
+// 凡人修仙傳 shares every number with 山河樂宴; only the wording differs. It currently stops at 煉虛 (= 博雅).
+const FANREN=[["煉氣",3],["築基",3],["結丹",3],["元嬰",6],["化神",6],["煉虛",6]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>n+(i+1)));
+const ACTS={
+  shanhe:{names:SHANHE,label:"山河樂宴",event:"酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tail:"名仕五等以後、聖人全部還沒有門檻數據。"},
+  fanren:{names:FANREN,label:"凡人修仙傳",event:"凡人修仙傳",rank:"境界",exp:"修為",bonus:"修煉加成",tail:"目前只開到煉虛。數值和山河樂宴相同。"}
+};
+let W, LV; // wording and levels of the selected activity
+function loadAct(key){
+  W=ACTS[key];
+  LV=W.names.map((n,i)=>({name:n,base:100*(i+1),thr:THR_WAN[i]==null?null:Math.round(THR_WAN[i]*1e4)}));
+}
+loadAct("shanhe");
 const STAMINA_SEC=900, PER_STAMINA=40; // base/8 per sec * 320 sec = base*40
 const START_SEC=10*3600; // event starts day 1 10:00
 // Shop packs (per day, resets daily): 388 = 2 tickets x3, 988 = 4 x3, 1988 = 7 x2 -> 32 tickets/day, 96 per event
@@ -264,12 +282,13 @@ function buyPlan(need, days){
 // Times are seconds from "now". Auto growth is continuous; stamina points are applied one at a time.
 function simulate(p, extraTickets, stopAt, log, early=0){
   let i=p.cur, b=p.bNow, t=0; const ev=[];
-  function up(when,why){ while(LV[i].thr!=null && b>=LV[i].thr){ b-=LV[i].thr; i++; if(log) ev.push({t:when,type:"up",lv:i,why}); } }
-  function spend(n,when,why){ while(n>0){ const per=LV[i].base*PER_STAMINA, thr=LV[i].thr;
+  const need=k=>k>=LV.length-1?null:LV[k].thr; // nothing to level into after the top
+  function up(when,why){ while(need(i)!=null && b>=need(i)){ b-=LV[i].thr; i++; if(log) ev.push({t:when,type:"up",lv:i,why}); } }
+  function spend(n,when,why){ while(n>0){ const per=LV[i].base*PER_STAMINA, thr=need(i);
       const take=thr==null?n:Math.min(n,Math.max(1,Math.ceil((thr-b)/per))); b+=take*per; n-=take; up(when,why);} }
   function advance(to){
     while(t<to){
-      const r=LV[i].base*(1+p.bonus)/8, thr=LV[i].thr;
+      const r=LV[i].base*(1+p.bonus)/8, thr=need(i);
       if(thr==null){ b+=r*(to-t); t=to; break; }
       const tc=t+(thr-b)/r;
       if(tc<=to){ t=tc; b=0; i++; if(log) ev.push({t,type:"up",lv:i,why:"掛機"}); }
@@ -357,7 +376,7 @@ function bad(k,big,p){ setMini(k,true); const v=$("verdict"); v.className="verdi
 
 function render(){
   const p=readParams(), v=$("verdict"), gname=LV[p.goal].name;
-  if(p.bNow>=LV[p.cur].thr) return bad("請檢查博識",`博識超過<em>${LV[p.cur].name}</em>門檻`,`${LV[p.cur].name} 門檻是 ${wan(LV[p.cur].thr)}。請確認稱號選對了，博識填進度條左邊的數字。`);
+  if(p.bNow>=LV[p.cur].thr) return bad(`請檢查${W.exp}`,`${W.exp}超過<em>${LV[p.cur].name}</em>門檻`,`${LV[p.cur].name} 門檻是 ${wan(LV[p.cur].thr)}。請確認${W.rank}選對了，${W.exp}填進度條左邊的數字。`);
   for(let k=p.cur;k<p.goal;k++) if(LV[k].thr==null) return bad("算不了",`缺少<em>${LV[k].name}</em>門檻`,"等有人升上這一級，看進度條分母補上數據。");
   if(p.goalT<=0) return bad("目標時間已過","請改<em>目標時間</em>");
   const pl=plan(p,p.goalT);
@@ -417,7 +436,7 @@ function render(){
   hc+=row(p.goalT,"cur");
   $("checks").innerHTML=hc;
 
-  lastSummary=`【升級計算器】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} 張宴帖（建議多備 1–2 張）\n`+
+  lastSummary=`【升級計算器 · ${W.label}】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} 張宴帖（建議多備 1–2 張）\n`+
     items.slice(1,-1).map(it=>`${fmt(it.t)} ${it.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}`).join("\n");
 }
 async function copy(){
@@ -427,7 +446,7 @@ async function copy(){
 }
 
 function renderRef(){
-  let h='<tr><th>稱號</th><th>門檻</th><th>基礎/8秒</th><th>每點體力</th><th>每張宴帖</th><th>每小時 30%</th><th>整級 30%</th><th>20%</th><th>10%</th></tr>';
+  let h=`<tr><th>${W.rank}</th><th>門檻</th><th>基礎/8秒</th><th>每點體力</th><th>每張宴帖</th><th>每小時 30%</th><th>整級 30%</th><th>20%</th><th>10%</th></tr>`;
   LV.forEach((l,i)=>{
     const ph=b=>l.base*(1+b)*450+l.base*160;
     const hrs=b=>l.thr==null?"—":(l.thr/ph(b)).toFixed(2)+" h";
@@ -440,7 +459,7 @@ function renderRef(){
 function fillGoal(){
   const g=$("goal"), keep=+g.value||21, c=+$("cur").value; g.innerHTML="";
   for(let i=c+1;i<LV.length;i++) g.add(new Option(LV[i].name+(LV[i-1].thr==null?"（缺數據）":""),i));
-  g.value=String(keep>c?keep:c+1);
+  g.value=String(keep>c?Math.min(keep,LV.length-1):c+1);
 }
 // Current event day/time (event runs 2026-11-03 10:00 to 11-05 22:00, UTC+8); outside it, fall back to day 2 12:14.
 const EVENT_START=new Date("2026-11-03T10:00:00+08:00");
@@ -455,17 +474,32 @@ function resetForm(){
   for(const [k,v] of Object.entries(DEF)) $(k).value=v;
   fillGoal(); $("goal").value="21"; render();
 }
-LV.forEach((l,i)=>{ if(l.thr!=null) $("cur").add(new Option(l.name,i)); });
-$("cur").value="0"; fillGoal();
+function fillCur(){
+  const c=$("cur"), keep=+c.value||0; c.innerHTML="";
+  LV.forEach((l,i)=>{ if(l.thr!=null && i<LV.length-1) c.add(new Option(l.name,i)); });
+  c.value=String(Math.min(keep,c.options.length-1));
+}
+// Switch activity: relabel everything, keep the entered numbers and the equivalent levels.
+function setAct(key){
+  loadAct(key);
+  document.querySelectorAll("[data-act]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===key));
+  document.querySelectorAll("[data-w]").forEach(e=>e.textContent=W[e.dataset.w]);
+  document.querySelectorAll("[data-lv]").forEach(e=>e.textContent=LV[e.dataset.lv].name);
+  $("refTail").textContent=W.tail;
+  fillCur(); fillGoal(); renderRef();
+  try{ localStorage.setItem("act",key); }catch{}
+}
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{ setAct(b.dataset.act); render(); }));
 $("cur").addEventListener("change",()=>{fillGoal();render();});
 let tmr; $("f").addEventListener("input",()=>{clearTimeout(tmr); tmr=setTimeout(render,200);});
 $("f").addEventListener("submit",e=>e.preventDefault());
 $("reset").onclick=resetForm;
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-selected",x===b));
   $("view-calc").hidden=b.dataset.view!=="calc"; $("view-ref").hidden=b.dataset.view!=="ref";
 }));
-renderRef(); resetForm();
+let saved; try{ saved=localStorage.getItem("act"); }catch{}
+setAct(Object.hasOwn(ACTS,saved)?saved:"shanhe"); resetForm();
 try{ const io=new IntersectionObserver(es=>{ $("mini").hidden=es[0].isIntersecting; }); io.observe($("verdict")); }
 catch{ $("mini").hidden=false; }
 </script>
