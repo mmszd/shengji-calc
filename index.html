@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>升級計算器｜山河樂宴・懷仙歌</title>
-<link rel="icon" id="icon" type="image/svg+xml" href="icons/shanhe.svg">
+<link rel="icon" id="icon" type="image/png" sizes="64x64" href="icons/shanhe-tab.png">
 <link rel="apple-touch-icon" id="touchIcon" href="icons/shanhe.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -496,7 +496,7 @@ function setAct(key){
   loadAct(key);
   document.documentElement.dataset.act=key;
   document.title=`${W.label}升級計算器｜叫我大掌櫃`;
-  $("icon").href=`icons/${W.icon}.svg`; $("touchIcon").href=`icons/${W.icon}.png`;
+  $("icon").href=`icons/${W.icon}-tab.png`; $("touchIcon").href=`icons/${W.icon}.png`;
   document.querySelectorAll("#acts [data-act]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===key));
   document.querySelectorAll("[data-w]").forEach(e=>e.textContent=W[e.dataset.w]);
   document.querySelectorAll("[data-lv]").forEach(e=>e.textContent=LV[e.dataset.lv].name);
