@@ -104,6 +104,8 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:.6}
   .panel{padding:14px}
   .verdict .big{font-size:2rem}
 }
+.nowrow{display:flex;align-items:center;gap:10px}
+.nowrow .btn{flex:none}
 .hint{font-size:.75rem;color:var(--muted);margin:0}
 details{border-top:1px dashed var(--line);padding-top:10px}
 summary{cursor:pointer;font-size:.86rem;font-weight:500;color:var(--gold);list-style:none}
@@ -121,6 +123,7 @@ details .group{margin-top:12px}
 .verdict .big em{font-style:normal;color:var(--accent)}
 .verdict p{margin:4px 0 0;font-size:.9rem}
 .verdict.bad{background:radial-gradient(120% 160% at 78% 20%,#7c3a28 0%,#54241a 45%,#30140f 100%)} .verdict.bad .k,.verdict.bad .big em{color:var(--warn)}
+.verdict .caution{border:1px solid rgba(255,196,174,.55);background:rgba(120,44,24,.55);color:#ffe6dc;border-radius:9px;padding:8px 12px;margin:8px 0 4px}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .fact{font-size:.78rem;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
 .vbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
@@ -151,7 +154,6 @@ th{font-weight:500;color:var(--muted);font-size:.76rem;border-bottom-color:var(-
 tr:hover td{background:var(--field)}
 th:first-child,td:first-child,#checks th:nth-child(2){text-align:left}
 tr.cur td{background:var(--accent-soft);font-weight:700}
-tr.doubt td{background:var(--warn-soft)}
 td.dim{color:var(--muted)}
 .tier{font-family:var(--display);font-weight:600}
 .note{font-size:.78rem;color:var(--muted);margin:8px 0 0}
@@ -197,6 +199,7 @@ td.dim{color:var(--muted)}
             <label>活動第幾天<select id="nowDay"><option value="1">第 1 天</option><option value="2">第 2 天</option><option value="3">第 3 天</option></select></label>
             <label>時間<input id="nowTime" type="time" value="10:00"></label>
           </div>
+          <div class="nowrow"><button type="button" class="btn" id="fillNow">填入現在時間</button><span class="hint" id="nowMsg" aria-live="polite"></span></div>
           <label><span><span data-w="bonus">樂宴加成</span>（看戰力排名）</span>
             <select id="bonus">
               <option value="0.3">前 100 名 · +30%</option>
@@ -276,7 +279,7 @@ td.dim{color:var(--muted)}
     <h2><span data-w="rank">稱號</span>查詢表</h2>
     <p class="hint" style="margin:-4px 0 12px">每小時收益 = 基礎 × (1+加成) × 450 + 基礎 × 160（每小時 4 <span data-w="su">點</span>自然<span data-w="st">體力</span>）。整級時間從 0 算起。</p>
     <div class="tablewrap"><table id="ref"></table></div>
-    <p class="note"><span data-lv="0"></span>到<span data-lv="20"></span>的門檻已和對照表逐級核對。<span data-lv="21"></span>到<span data-lv="30"></span>沿用較早整理的數據，還沒有用遊戲截圖核對，其中<span data-lv="21"></span>（1619 萬）比上一級低、<span data-lv="24"></span>（6330 萬）突然跳高，請特別留意。<span data-lv="31"></span>以後的門檻待補，目標要經過這些等級時無法計算；升上後請看進度條分母回報。</p>
+    <p class="note"><span data-lv="0"></span>到<span data-lv="20"></span>的門檻已和對照表逐級核對。標 * 的<span data-lv="21"></span>到<span data-lv="30"></span>沿用較早整理的數據，還沒有用遊戲截圖核對，其中<span data-lv="21"></span>（1619 萬）比上一級低、<span data-lv="24"></span>（6330 萬）突然跳高，請特別留意。<span data-lv="31"></span>以後的門檻待補，目標要經過這些等級時無法計算；升上後請看進度條分母回報。</p>
   </section>
 </div>
 
@@ -289,18 +292,18 @@ const SHANHE=["白丁三等","白丁二等","白丁一等","文人三等","文�
  "聖人九等","聖人八等","聖人七等","聖人六等","聖人五等","聖人四等","聖人三等","聖人二等","聖人一等"];
 const THR_WAN=[4.1,28.82,49.77,74.76,105.8,141.4,187.4,236.4,298,366.7,446.6,534.1,634.6,749.1,873,1012,1168,1335,1520,1718,1934,1619,1830,2697,6330,6843,7354,
  7907,8468,9036,9647,null,null,null,null,null, null,null,null,null,null,null,null,null,null];
-// Thresholds that look off-trend; the source sheet confirms 1619 for 博雅六等, so none flagged for now.
-const DOUBT=new Set([]);
+// Thresholds not yet checked against the game (博雅六等 to 名仕六等). Remove a level here once a progress bar confirms it.
+const UNVERIFIED=new Set([21,22,23,24,25,26,27,28,29,30]);
 // 懷仙歌 shares every number with 山河樂宴; only the wording differs. 名仕 = 合體, 聖人 = 大乘.
 const HUAIXIAN=[["煉氣",3],["築基",3],["結丹",3],["元嬰",6],["化神",6],["煉虛",6],["合體",9],["大乘",9]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>n+"一二三四五六七八九"[i]+"階"));
 const ACTS={
-  shanhe:{names:SHANHE,label:"山河樂宴",icon:"shanhe",event:"叫我大掌櫃 · 酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tk:"宴帖",tks:"帖",u:"張",st:"體力",su:"點"},
-  huaixian:{names:HUAIXIAN,label:"懷仙歌",icon:"huaixiange",event:"叫我大掌櫃",rank:"境界",exp:"修為",bonus:"修煉加成",tk:"玉液瓊漿",tks:"瓊漿",u:"份",st:"仙釀",su:"杯"}
+  shanhe:{names:SHANHE,label:"山河樂宴",icon:"shanhe",start:"2026-11-03T10:00:00+08:00",event:"叫我大掌櫃 · 酣歌樂宴",rank:"稱號",exp:"博識",bonus:"樂宴加成",tk:"宴帖",tks:"帖",u:"張",st:"體力",su:"點"},
+  huaixian:{names:HUAIXIAN,label:"懷仙歌",icon:"huaixiange",start:"2026-12-24T10:00:00+08:00",event:"叫我大掌櫃",rank:"境界",exp:"修為",bonus:"修煉加成",tk:"玉液瓊漿",tks:"瓊漿",u:"份",st:"仙釀",su:"杯"}
 };
 // tk/tks = ticket item (full/short), u = its counter, st = stamina, su = its counter
-let W, LV; // wording and levels of the selected activity
+let act, W, LV; // key, wording and levels of the selected activity
 function loadAct(key){
-  W=ACTS[key];
+  act=key; W=ACTS[key];
   LV=W.names.map((n,i)=>({name:n,base:100*(i+1),thr:THR_WAN[i]==null?null:Math.round(THR_WAN[i]*1e4)}));
 }
 loadAct("shanhe");
@@ -419,18 +422,21 @@ function render(){
   const need=pl.total, buy=Math.max(0,need-p.held);
   const cap=Math.max(0,DAY_CAP*p.days-p.bought), shop=buyPlan(buy,p.days), over=buy>cap;
   const run=simulate({...p,holdFree:pl.holdFree},pl.late,p.goalT,true,pl.early);
+  const unsure=[...UNVERIFIED].filter(k=>k>=p.cur && k<p.goal).map(k=>LV[k].name);
+  const caution=unsure.length?`${unsure.length>1?`${unsure[0]}到${unsure[unsure.length-1]}`:unsure[0]}的升級門檻還沒核對`:"";
   const freeTotal=p.drops.filter(d=>d.t>=0).reduce((a,d)=>a+d.n,0);
   const lastUse=run.ev.find(e=>e.type==="goaluse");
   v.className="verdict"+(over?" bad":"");
   v.innerHTML=`<div class="k">${fmt(p.goalT)} 前升上 ${gname}</div>
     <div class="big">${buy===0?`自然${W.st}就<em>夠了</em>`:`要買 <em>${buy}</em> ${W.u}${W.tk}`}</div>
+    ${caution?`<p class="caution"><b>結果僅供參考：</b>${caution}，實際可能要多買或少買。升上後請看進度條分母再算一次。</p>`:""}
     ${buy>0?`<p>約 <b>${shop.cost.toLocaleString()}</b> 元寶（先買便宜的：${shop.list.join("、")}${shop.extra?`，會多出 ${shop.extra} ${W.u}`:""}）</p>`:""}
     ${over?`<p class="warn"><b>超過可買上限：</b>剩下的天數最多只能買 ${cap} ${W.u}（每天 32 ${W.u}）。請把目標時間往後，或改成低一級的目標。</p>`:""}
     <p>${pl.early?`<b>現在先用 ${pl.early} ${W.u}</b>（低等級時早升級最划算），`:""}${lastUse?`<b>${fmt(p.goalT)} 再用 ${lastUse.n} ${W.u}</b>${lastUse.free?`（含免費 ${lastUse.free} ${W.u}）`:""}，`:""}升上後多出約 ${wan(run.b)}。${p.held?`已扣掉持有的 ${Math.min(p.held,need)} ${W.u}。`:""}建議多備 1–2 ${W.u}。</p>
     <div class="facts"><span class="fact">起點 ${LV[p.cur].name} ${wan(p.bNow)}</span><span class="fact">加成 +${Math.round(p.bonus*100)}%</span><span class="fact">免費${W.tks} ${freeTotal} ${W.u}</span><span class="fact">破關緩衝 ${((p.end-p.goalT)/3600).toFixed(1)} h</span><span class="fact">還能買 ${cap} ${W.u}</span></div>
     <div class="vbtns"><button type="button" class="btn" id="copy">複製行程給隊友</button><span class="toast" id="toast" aria-live="polite"></span></div>`;
   $("copy").onclick=copy;
-  setMini(buy===0?`${gname}：自然${W.st}就夠`:`${gname}：要買 ${buy} ${W.u}${over?"（超過上限）":""}`,over);
+  setMini(buy===0?`${gname}：自然${W.st}就夠${caution?"（僅供參考）":""}`:`${gname}：要買 ${buy} ${W.u}${over?"（超過上限）":caution?"（僅供參考）":""}`,over);
 
   // timeline grouped by day
   const items=[{t:0,html:`起點 <b>${LV[p.cur].name}</b> ${wan(p.bNow)} / ${wan(LV[p.cur].thr)}`}];
@@ -471,7 +477,7 @@ function render(){
   hc+=row(p.goalT,"cur");
   $("checks").innerHTML=hc;
 
-  lastSummary=`【${W.label}升級計算器】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} ${W.u}${W.tk}（建議多備 1–2 ${W.u}）\n`+
+  lastSummary=`【${W.label}升級計算器】\n${fmt(0)} ${LV[p.cur].name} ${wan(p.bNow)}，+${Math.round(p.bonus*100)}%\n目標：${fmt(p.goalT)} 前升上${gname}\n要買 ${buy} ${W.u}${W.tk}（建議多備 1–2 ${W.u}）\n${caution?`※ 僅供參考：${caution}\n`:""}`+
     items.slice(1,-1).map(it=>`${fmt(it.t)} ${it.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}`).join("\n");
 }
 async function copy(){
@@ -485,7 +491,7 @@ function renderRef(){
   LV.forEach((l,i)=>{
     const ph=b=>l.base*(1+b)*450+l.base*160;
     const hrs=b=>l.thr==null?"—":(l.thr/ph(b)).toFixed(2)+" h";
-    h+=`<tr${DOUBT.has(i)?' class="doubt"':''}><td class="tier">${l.name}</td><td>${l.thr==null?"待補":wan(l.thr)}</td><td>${l.base}</td><td>${wan(l.base*40)}</td><td>${wan(l.base*120)}</td><td>${wan(ph(.3))}</td><td>${hrs(.3)}</td><td>${hrs(.2)}</td><td>${hrs(.1)}</td></tr>`;
+    h+=`<tr><td class="tier">${l.name}</td><td>${l.thr==null?"待補":(UNVERIFIED.has(i)?"* ":"")+wan(l.thr)}</td><td>${l.base}</td><td>${wan(l.base*40)}</td><td>${wan(l.base*120)}</td><td>${wan(ph(.3))}</td><td>${hrs(.3)}</td><td>${hrs(.2)}</td><td>${hrs(.1)}</td></tr>`;
   });
   $("ref").innerHTML=h;
 }
@@ -496,18 +502,21 @@ function fillGoal(){
   for(let i=c+1;i<LV.length;i++) g.add(new Option(LV[i].name+(LV[i-1].thr==null?"（待補）":""),i));
   g.value=String(keep>c?keep:c+1);
 }
-// Current event day/time (event runs 2026-11-03 10:00 to 11-05 22:00, UTC+8); outside it, fall back to day 2 12:14.
-const EVENT_START=new Date("2026-11-03T10:00:00+08:00");
-function eventNow(){
-  const sec=(Date.now()-EVENT_START)/1000;
-  if(!(sec>=0 && sec<abs(3,"22:00"))) return {day:2,time:"12:14"};
-  const s=sec+START_SEC, p=n=>String(Math.floor(n)).padStart(2,"0");
-  return {day:Math.floor(s/86400)+1, time:`${p(s%86400/3600)}:${p(s%3600/60)}`};
+// Seconds since an activity opened (it opens day 1 10:00 game time, UTC+8), whatever the visitor's own time zone.
+const sinceStart=key=>(Date.now()-new Date(ACTS[key].start))/1000;
+const EVENT_LEN=abs(3,"22:00");
+function fillNow(){
+  const sec=sinceStart(act), msg=$("nowMsg");
+  if(sec>=EVENT_LEN){ msg.textContent="這期活動已結束，請自己填時間"; return; }
+  const s=Math.max(0,sec)+START_SEC, two=n=>String(Math.floor(n)).padStart(2,"0");
+  $("nowDay").value=Math.floor(s/86400)+1; $("nowTime").value=`${two(s%86400/3600)}:${two(s%3600/60)}`;
+  msg.textContent=sec<0?"活動還沒開始，先填開始時間":`已填第 ${$("nowDay").value} 天 ${$("nowTime").value}，${W.exp}也要填現在的`;
+  render();
 }
 const DEF={bought:0,cur:"18",bNow:1237,bonus:"0.3",sNow:0,nextCd:"9:17",nowDay:"2",nowTime:"11:58",held:0,stopMin:30,d1day:"2",d1time:"00:00",d1n:0,d2day:"3",d2time:"00:00",d2n:32,goalTime:"21:00"};
 function resetForm(){
   for(const [k,v] of Object.entries(DEF)) $(k).value=v;
-  fillGoal(); $("goal").value="21"; render();
+  fillGoal(); $("goal").value="21"; $("nowMsg").textContent=""; render();
 }
 function fillCur(){
   const c=$("cur"), keep=+c.value||0; c.innerHTML="";
@@ -524,19 +533,23 @@ function setAct(key){
   document.querySelectorAll("[data-w]").forEach(e=>e.textContent=W[e.dataset.w]);
   document.querySelectorAll("[data-lv]").forEach(e=>e.textContent=LV[e.dataset.lv].name);
   fillCur(); fillGoal(); renderRef();
-  try{ localStorage.setItem("act",key); }catch{}
+  $("nowMsg").textContent="";
 }
-document.querySelectorAll("#acts [data-act]").forEach(b=>b.addEventListener("click",()=>{ setAct(b.dataset.act); render(); }));
+document.querySelectorAll("#acts [data-act]").forEach(b=>b.addEventListener("click",()=>{ setAct(b.dataset.act); render(); try{ localStorage.setItem("pickedAct",act); }catch{} }));
 $("cur").addEventListener("change",()=>{fillGoal();render();});
 let tmr; $("f").addEventListener("input",()=>{clearTimeout(tmr); tmr=setTimeout(render,200);});
 $("f").addEventListener("submit",e=>e.preventDefault());
 $("reset").onclick=resetForm;
+$("fillNow").onclick=fillNow;
+["nowDay","nowTime"].forEach(id=>$(id).addEventListener("input",()=>{ $("nowMsg").textContent=""; }));
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-selected",x===b));
   $("view-calc").hidden=b.dataset.view!=="calc"; $("view-ref").hidden=b.dataset.view!=="ref";
 }));
-let saved; try{ saved=localStorage.getItem("act"); }catch{}
-setAct(Object.hasOwn(ACTS,saved)?saved:"shanhe"); resetForm();
+// Open the visitor's own pick; otherwise 懷仙歌 until it ends. The old "act" key was written on every visit,
+// so only its non-default value counts as a pick.
+let picked; try{ picked=localStorage.getItem("pickedAct")||(localStorage.getItem("act")==="huaixian"?"huaixian":null); }catch{}
+setAct(Object.hasOwn(ACTS,picked)?picked:sinceStart("huaixian")<EVENT_LEN?"huaixian":"shanhe"); resetForm();
 try{ const io=new IntersectionObserver(es=>{ $("mini").hidden=es[0].isIntersecting; }); io.observe($("verdict")); }
 catch{ $("mini").hidden=false; }
 </script>
